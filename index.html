@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Chat — EPTM Global Perks Club</title>
+  <meta name="description" content="Chat with EPTM Global Perks Club" />
+  <style>
+    :root{--bg:#f6f7f9;--accent:#0084ff}
+    html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+    body{background:var(--bg);display:flex;flex-direction:column}
+    #topbar{height:56px;background:white;display:flex;align-items:center;padding:0 12px;box-shadow:0 1px 0 rgba(0,0,0,0.06)}
+    #brand{display:flex;align-items:center;gap:10px}
+    #brand .dot{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#00c2ff)}
+    #brand h1{font-size:16px;margin:0}
+    #subtitle{font-size:12px;color:#666;margin-left:6px}
+    #frameWrap{flex:1;position:relative;min-height:200px}
+    iframe{position:absolute;inset:0;border:0;width:100%;height:100%;}
+    #loader{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#333}
+    .btn{display:inline-block;background:var(--accent);color:white;padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:600}
+    .fallback{padding:18px;text-align:center;background:white;box-shadow:0 -2px 8px rgba(0,0,0,0.04)}
+  </style>
+</head>
+<body>
+  <div id="topbar">
+    <div id="brand">
+      <div class="dot"></div>
+      <div>
+        <h1>EPTM Global Perks</h1>
+        <div id="subtitle">Exclusive vouchers — chat to redeem</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="frameWrap">
+    <div id="loader">Connecting you to chat…</div>
+    <iframe id="chatFrame" title="Chat with EPTM" allow="autoplay; clipboard-read; clipboard-write"></iframe>
+  </div>
+
+  <div class="fallback" id="fallback" style="display:none">
+    <p>If chat didn’t open automatically, tap below:</p>
+    <a id="openDirect" class="btn" href="#" target="_blank" rel="noopener">Open chat</a>
+  </div>
+
+  <script>
+  (function(){
+    const APPSCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx9F07SBNWHRAwK3OBiTh8B85_3q-steD97iuZ4JKhAQs6KLvbPt5WQrDHhR81D2hgcbA/exec';
+    const CHATWOOT_WEBSITE_TOKEN = 'Q1x3ixUHXRV91v83G13Am4mM';
+    const CHATWOOT_IFRAME_URL = 'https://app.chatwoot.com/widget?website_token=' + encodeURIComponent(CHATWOOT_WEBSITE_TOKEN);
+
+    const loader = document.getElementById('loader');
+    const iframe = document.getElementById('chatFrame');
+    const fallback = document.getElementById('fallback');
+    const openDirect = document.getElementById('openDirect');
+
+    // 1) Log session start to Apps Script
+    try {
+      const q = new URL(APPSCRIPT_URL);
+      q.searchParams.set('action','start');
+      q.searchParams.set('source','github-pages');
+      navigator.sendBeacon ? navigator.sendBeacon(q.toString()) : fetch(q.toString(), {method:'GET', mode:'no-cors'}).catch(()=>{});
+    } catch(e){}
+
+    // 2) Load Chatwoot iframe
+    setTimeout(()=>{
+      try {
+        iframe.src = CHATWOOT_IFRAME_URL;
+      } catch(e){ showFallback(); }
+    }, 200);
+
+    // 3) Fallback link
+    openDirect.href = CHATWOOT_IFRAME_URL;
+
+    iframe.addEventListener('load', ()=>{
+      loader.style.display = 'none';
+      fallback.style.display = 'none';
+    });
+
+    // 4) If iframe fails to load in 3s, show fallback
+    setTimeout(()=>{
+      if (!iframe.src || loader.style.display !== 'none') showFallback();
+    }, 3000);
+
+    function showFallback(){
+      loader.style.display = 'none';
+      fallback.style.display = 'block';
+    }
+  })();
+  </script>
+</body>
+</html>
